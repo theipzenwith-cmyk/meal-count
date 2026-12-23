@@ -67,7 +67,6 @@ header{position:sticky;top:0;background:var(--bg);padding:14px 0 8px;z-index:2}
 <button id="copy">결과 복사</button>
 <button id="reset">전체 초기화</button>
 </div>
-<label class="price">1인 식대 (선택, 원)<input id="price" inputmode="numeric" placeholder="예: 18000"></label>
 <p id="msg" role="status"></p>
 <textarea id="out" hidden readonly></textarea>
 </main>
@@ -92,7 +91,7 @@ const keep=()=>{s.hist.push(JSON.stringify(s.g));if(s.hist.length>100)s.hist.shi
 const say=t=>$('msg').textContent=t;
 
 function render(){
-  const p=parseInt(s.price,10)||0,c=counts(),t=sum(c),i=s.cur;
+  const p=0,c=counts(),t=sum(c),i=s.cur;
   $('total').textContent=t;
   $('label').textContent=p?`총 식사 · ${won(t*p)}`:'총 식사';
   const tabs=$('tabs');
@@ -111,7 +110,6 @@ function render(){
     m.onclick=()=>edit(i,j,-1);pl.onclick=()=>edit(i,j,1);
     box.append(d);
   });
-  $('price').value=s.price;
   $('out').hidden=true;
   save();
 }
@@ -121,7 +119,6 @@ function edit(i,j,d){
   if(E.n<=0){s.g[i].splice(j,1);say('카드를 지웠어요 (되돌리기 가능)')}else say('');
   render();
 }
-$('price').oninput=e=>{s.price=e.target.value.replace(/\D/g,'');render()};
 $('undo').onclick=()=>{if(s.hist.length){s.g=JSON.parse(s.hist.pop());render();say('방금 것을 되돌렸어요')}};
 let armed;
 $('reset').onclick=()=>{
@@ -131,7 +128,7 @@ $('reset').onclick=()=>{
   keep();s.g=names.map(()=>[]);render();say('초기화했어요 (되돌리기 가능)');
 };
 const resultText=()=>{
-  const p=parseInt(s.price,10)||0,c=counts(),t=sum(c);
+  const p=0,c=counts(),t=sum(c);
   return names.map((n,i)=>`${n}: ${c[i]}명${s.g[i].length>1?` (${s.g[i].map(x=>x.n).join('+')})`:''}${p?` ${won(c[i]*p)}`:''}`).join('\n')+`\n합계: ${t}명${p?` (${won(t*p)})`:''}`;
 };
 $('copy').onclick=async()=>{
