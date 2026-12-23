@@ -89,7 +89,7 @@ import {getFirestore,doc,onSnapshot,runTransaction} from 'https://www.gstatic.co
 const app=initializeApp({apiKey:'AIzaSyDaQ23BiDahetmivUex9qZPfCRdJgmW-l0',projectId:'dallyeo-85c6b'});
 const db=getFirestore(app);
 const ROOM=new URLSearchParams(location.search).get('room')||'funeral-1223',DOC=doc(db,'meal',ROOM),KDOC=doc(db,'mealk',ROOM);
-const names=['박신순','박소현','박연순','박세영','박미영','박지영','박명길'];
+const names=['박신순','박소현','박연순','박세영','박미영','박지영','박명길','오택배'];
 const $=id=>document.getElementById(id);
 const sum=a=>a.reduce((x,y)=>x+y,0);
 const empty=()=>names.map(()=>[]);
@@ -100,7 +100,7 @@ const cnt=i=>sum(g[i].map(x=>x.n));
 const counts=()=>names.map((_,i)=>cnt(i));
 const tm=t=>new Date(t).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
 const say=t=>$('msg').textContent=t;
-const parse=d=>{try{const x=JSON.parse(d);if(Array.isArray(x)&&x.length===names.length)return x}catch(e){}return empty()};
+const parse=d=>{try{const x=JSON.parse(d);if(Array.isArray(x)){while(x.length<names.length)x.push([]);return x}}catch(e){}return empty()};
 
 // 쓰기: 서버의 최신 값에 op 를 적용해 묶음으로 저장(두 관리자가 동시에 눌러도 안 덮어씀)
 async function commit(op,keepUndo=true){
