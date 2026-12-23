@@ -28,7 +28,11 @@ header{position:sticky;top:0;background:var(--bg);padding:14px 0 8px;z-index:2}
 .head h2{font-size:22px}.head p{font-size:15px;color:var(--sub)}
 .head p b{font-size:22px;color:var(--ink)}
 #parts{font-size:14px;color:var(--sub);margin:-4px 2px 10px;min-height:18px}
-#addnew{display:block;width:100%;padding:18px;font-size:20px;font-weight:700;background:var(--accent);color:var(--on);border-radius:16px;margin-bottom:10px}
+.head p{display:flex;align-items:center;gap:4px}
+#addnew{width:40px;height:40px;margin-left:10px;font-size:26px;line-height:1;font-weight:600;background:var(--accent);color:var(--on);border-radius:12px}
+.del{margin-top:6px;padding:5px 10px;font-size:13px;border-radius:8px;color:var(--sub)}
+.del.armed{background:#c0392b;color:#fff}
+body.guest .del{display:none}
 .ent{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 10px 10px 16px;margin-bottom:8px}
 .ent div{flex:1;min-width:0}.ent b{font-size:17px}.ent small{display:block;font-size:13px;color:var(--sub);margin-top:2px}
 .ent .n{width:64px;height:54px;text-align:center;font-size:30px;font-weight:800;font-family:inherit;font-variant-numeric:tabular-nums;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:12px}
@@ -71,9 +75,8 @@ body.guest #addnew,body.guest .ent .step{display:none}
 <p id="net">연결 중…</p>
 <nav id="tabs" role="tablist"></nav>
 </header>
-<div class="head"><h2 id="who"></h2><p><b id="pcount">0</b> 명</p></div>
+<div class="head"><h2 id="who"></h2><p><b id="pcount">0</b> 명<button id="addnew" aria-label="새 손님 추가">+</button></p></div>
 <p id="parts"></p>
-<button id="addnew">+ 새 손님</button>
 <div id="ents"></div>
 <p id="msg" role="status"></p>
 </main>
@@ -89,11 +92,12 @@ import {getFirestore,doc,onSnapshot,runTransaction} from 'https://www.gstatic.co
 const app=initializeApp({apiKey:'AIzaSyDaQ23BiDahetmivUex9qZPfCRdJgmW-l0',projectId:'dallyeo-85c6b'});
 const db=getFirestore(app);
 const ROOM=new URLSearchParams(location.search).get('room')||'funeral-1223',DOC=doc(db,'meal',ROOM),KDOC=doc(db,'mealk',ROOM);
-const names=['박신순','박소현','박연순','박세영','박미영','박지영','박명길','오택배'];
+const names=['박신순','박소현','박연순','박세영','박미영','박지영','박명길','오택배','공동']
+const ORDER=[8,0,1,2,3,4,5,6,7]; // 화면 순서(공동 먼저) · 저장 순서는 names 그대로;
 const $=id=>document.getElementById(id);
 const sum=a=>a.reduce((x,y)=>x+y,0);
 const empty=()=>names.map(()=>[]);
-let g=empty(),cur=+(localStorage.getItem('meal-cur')||0),hist=[];
+let g=empty(),cur=localStorage.getItem('meal-cur2')!==null?+localStorage.getItem('meal-cur2'):8,hist=[];
 let pw=localStorage.getItem('meal-admin-pw')||'';
 const isAdmin=()=>!!pw;
 const cnt=i=>sum(g[i].map(x=>x.n));
@@ -131,21 +135,26 @@ function render(){
   const c=counts(),t=sum(c),i=cur;
   $('total').textContent=t;
   const tabs=$('tabs');
-  if(!tabs.children.length)names.forEach((n,k)=>{const b=document.createElement('button');b.className='tab';b.setAttribute('role','tab');b.onclick=()=>{document.activeElement?.blur?.();cur=k;localStorage.setItem('meal-cur',k);render();b.scrollIntoView({inline:'nearest',block:'nearest'})};tabs.append(b)});
-  [...tabs.children].forEach((b,k)=>{b.innerHTML=`${names[k]}<span>${c[k]}</span>`;b.classList.toggle('on',k===i);b.setAttribute('aria-selected',k===i)});
+  if(!tabs.children.length)ORDER.forEach(k=>{const b=document.createElement('button');b.className='tab';b.setAttribute('role','tab');b.onclick=()=>{document.activeElement?.blur?.();cur=k;localStorage.setItem('meal-cur2',k);render();b.scrollIntoView({inline:'nearest',block:'nearest'})};tabs.append(b)});
+  [...tabs.children].forEach((b,o)=>{const k=ORDER[o];b.innerHTML=`${names[k]}<span>${c[k]}</span>`;b.classList.toggle('on',k===i);b.setAttribute('aria-selected',k===i)});
   $('who').textContent=names[i];
   $('pcount').textContent=c[i];
   const G=g[i];
-  $('parts').textContent=G.length?G.filter(x=>x.n).map(x=>x.n).join(' + '):'';
+  {const v=G.filter(x=>x.n).map(x=>x.n);$('parts').textContent=v.length>1?v.join(' + '):''}
   const box=$('ents');
   if(box.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return; // 입력 중엔 카드 다시 그리지 않음
   box.innerHTML='';
-  if(!G.length)box.innerHTML=`<p class="empty">${isAdmin()?'손님이 오면 「+ 새 손님」을 누르세요':'아직 들어온 손님이 없어요'}</p>`;
+  if(!G.length)box.innerHTML=`<p class="empty">${isAdmin()?'손님이 오면 오른쪽 위 + 를 누르세요':'아직 들어온 손님이 없어요'}</p>`;
   G.map((E,j)=>({E,j})).reverse().forEach(({E,j})=>{
     const d=document.createElement('div');d.className='ent';
-    d.innerHTML=`<div><b>${j+1}번째 손님</b><small>${tm(E.t)}</small></div><button class="step" aria-label="빼기">−</button><input class="n" type="text" inputmode="numeric" pattern="[0-9]*" value="${E.n}" aria-label="${j+1}번째 손님 인원" ${isAdmin()?'':'readonly'}><button class="step plus" aria-label="더하기">+</button>`;
-    const [m,pl]=d.querySelectorAll('button');
+    d.innerHTML=`<div><b>${j+1}번째 손님</b><small>${tm(E.t)}</small><button class="del" type="button">삭제</button></div><button class="step" aria-label="빼기">−</button><input class="n" type="text" inputmode="numeric" pattern="[0-9]*" value="${E.n}" aria-label="${j+1}번째 손님 인원" ${isAdmin()?'':'readonly'}><button class="step plus" aria-label="더하기">+</button>`;
+    const m=d.querySelector('.step:not(.plus)'),pl=d.querySelector('.step.plus');
     m.onclick=()=>edit(i,j,E.t,-1);pl.onclick=()=>edit(i,j,E.t,1);
+    const del=d.querySelector('.del');
+    del.onclick=()=>{
+      if(!del.classList.contains('armed')){del.classList.add('armed');del.textContent='한 번 더 누르면 삭제';setTimeout(()=>{if(del.isConnected){del.classList.remove('armed');del.textContent='삭제'}},3000);return}
+      removeCard(i,E.t,j+1);
+    };
     const inp=d.querySelector('input');
     inp.onfocus=()=>{if(isAdmin())inp.select()};
     inp.onkeydown=e=>{if(e.key==='Enter')inp.blur()};
@@ -154,6 +163,10 @@ function render(){
   });
 }
 $('addnew').onclick=async()=>{document.activeElement?.blur?.();const i=cur;if(await commit(x=>{x[i].push({t:Date.now(),n:1});return x})){render();const f=document.querySelector('#ents .n');f?.focus();say(`${names[i]} 새 손님 — 인원을 입력하세요`)}};
+async function removeCard(i,t,no){
+  document.activeElement?.blur?.();
+  if(await commit(x=>{x[i]=x[i].filter(e=>e.t!==t);return x}))say(`${names[i]} ${no}번째 손님 카드를 지웠어요`);
+}
 async function setN(i,t,v){
   const n=parseInt(String(v).replace(/\D/g,''),10);
   if(isNaN(n)){render();return}
@@ -206,7 +219,7 @@ function snap3(force){
   snaps.unshift({t:Date.now(),g:s});if(snaps.length>150)snaps.pop();
   try{localStorage.setItem(SK,JSON.stringify(snaps))}catch(e){}
 }
-const lines=G=>names.map((n,i)=>{const a=G[i].filter(e=>e.n).map(e=>e.n);return {n,c:sum(a),p:a.length>1?a.join(' + '):''}});
+const lines=G=>ORDER.map(i=>{const n=names[i];const a=G[i].filter(e=>e.n).map(e=>e.n);return {n,c:sum(a),p:a.length>1?a.join(' + '):''}});
 async function savePic(x){
   const G=JSON.parse(x.g),L=lines(G),W=1080,H=330+L.length*120;
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
