@@ -40,6 +40,8 @@ body.guest .del{display:none}
 body.guest .ent .n{border-color:transparent;pointer-events:none}
 .step{width:54px;height:54px;font-size:30px;line-height:1}
 .plus{background:var(--accent);color:var(--on)}
+.ent .step,.ent .step.plus{background:rgba(0,0,0,.06);color:var(--ink)}
+@media (prefers-color-scheme:dark){.ent .step,.ent .step.plus{background:rgba(255,255,255,.12)}}
 .empty{text-align:center;color:var(--sub);font-size:15px;padding:18px 0}
 .tools{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:16px}
 .tools button{padding:14px 4px;font-size:15px}
@@ -219,7 +221,7 @@ function snap3(force){
   snaps.unshift({t:Date.now(),g:s});if(snaps.length>150)snaps.pop();
   try{localStorage.setItem(SK,JSON.stringify(snaps))}catch(e){}
 }
-const lines=G=>ORDER.map(i=>{const n=names[i];const a=G[i].filter(e=>e.n).map(e=>e.n);return {n,c:sum(a),p:a.length>1?a.join(' + '):''}});
+const lines=G=>ORDER.map(i=>{const n=names[i];const a=(G[i]||[]).filter(e=>e.n).map(e=>e.n);return {n,c:sum(a),p:a.length>1?a.join(' + '):''}});
 async function savePic(x){
   const G=JSON.parse(x.g),L=lines(G),W=1080,H=330+L.length*120;
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
@@ -252,7 +254,7 @@ function drawSide(){
     box.append(b);
   });
 }
-const openSide=()=>{drawSide();$('side').classList.add('on');$('dim').hidden=false};
+const openSide=()=>{$('side').classList.add('on');$('dim').hidden=false;try{drawSide()}catch(e){$('snaps').innerHTML='<p class="h">기록을 불러오지 못했어요</p>'}};
 const closeSide=()=>{$('side').classList.remove('on');$('dim').hidden=true};
 $('menu').onclick=openSide;$('dim').onclick=closeSide;
 $('snapnow').onclick=()=>{snap3(true);drawSide();say('지금 상태를 캡처했어요')};
