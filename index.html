@@ -30,12 +30,21 @@ li{display:flex;align-items:center;gap:8px;background:var(--card);border:1px sol
 .price{margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px;color:var(--sub)}
 .price input{width:140px;padding:10px;font-size:17px;text-align:right;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
 #out{width:100%;margin-top:12px;height:190px;padding:10px;font-size:15px;line-height:1.6;font-family:inherit;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+header{display:flex;gap:8px;align-items:stretch}.total{flex:1}
+#menu{width:56px;font-size:26px;border-radius:18px}
+#dim{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:5}
+#side{position:fixed;top:0;left:0;bottom:0;width:min(84vw,340px);background:var(--bg);z-index:6;padding:16px 14px;overflow-y:auto;transform:translateX(-102%);transition:transform .2s}
+#side.on{transform:none}
+#side h2{font-size:18px;margin-bottom:4px}#side p.h{font-size:13px;color:var(--sub);margin-bottom:12px}
+#snapnow{width:100%;padding:12px;margin-bottom:12px;background:var(--accent);color:var(--on)}
+.snap{display:block;width:100%;text-align:left;padding:12px;margin-bottom:8px;background:var(--card);border:1px solid var(--line)}
+.snap b{font-size:16px}.snap small{display:block;color:var(--sub);font-size:12px;margin-top:3px;white-space:normal}
 #msg{margin-top:8px;font-size:14px;color:var(--sub);text-align:center;min-height:20px}
 </style>
 </head>
 <body>
 <main>
-<header><div class="total"><span id="label">총 식사</span><span><b id="total">0</b> 명</span></div></header>
+<header><button id="menu" aria-label="최근 기록">☰</button><div class="total"><span id="label">총 식사</span><span><b id="total">0</b> 명</span></div></header>
 <ul id="list"></ul>
 <div class="tools">
 <button id="undo">되돌리기</button>
@@ -46,6 +55,8 @@ li{display:flex;align-items:center;gap:8px;background:var(--card);border:1px sol
 <p id="msg" role="status"></p>
 <textarea id="out" hidden readonly></textarea>
 </main>
+<div id="dim" hidden></div>
+<aside id="side" aria-label="최근 기록"><h2>최근 기록</h2><p class="h">3분마다 바뀐 게 있으면 자동 저장돼요. 누르면 그때로 돌아가요 (되돌리기 가능).</p><button id="snapnow">지금 저장</button><div id="snaps"></div></aside>
 <script>
 const names=['박신순','박인순','박연순','박덕실','박미영','박지영','박명길'];
 const KEY='meal-count-v1',$=id=>document.getElementById(id);
@@ -95,6 +106,34 @@ $('copy').onclick=async()=>{
   try{await navigator.clipboard.writeText(text);$('msg').textContent='복사했어요. 카톡에 붙여넣으세요'}
   catch(e){$('out').value=text;$('out').hidden=false;$('out').select();$('msg').textContent='아래 내용을 길게 눌러 복사하세요'}
 };
+const SK='meal-count-snaps-v1';
+let snaps=[];try{snaps=JSON.parse(localStorage.getItem(SK))||[]}catch(e){}
+const sum=c=>c.reduce((a,b)=>a+b,0);
+function snap(force){
+  const last=snaps[0];
+  if(!force&&last&&last.c.join()===s.c.join())return false;
+  snaps.unshift({t:Date.now(),c:[...s.c]});if(snaps.length>60)snaps.pop();
+  try{localStorage.setItem(SK,JSON.stringify(snaps))}catch(e){}
+  drawSnaps();return true;
+}
+function drawSnaps(){
+  const box=$('snaps');box.innerHTML='';
+  if(!snaps.length){box.innerHTML='<p class="h">아직 기록이 없어요</p>';return}
+  snaps.forEach(x=>{
+    const b=document.createElement('button');b.className='snap';
+    const d=new Date(x.t),tm=d.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
+    b.innerHTML=`<b>${tm} · 총 ${sum(x.c)}명</b><small>${names.map((n,i)=>n+' '+x.c[i]).join(' · ')}</small>`;
+    b.onclick=()=>{s.hist.push([...s.c]);s.c=[...x.c];render();closeSide();$('msg').textContent=tm+' 기록으로 돌아갔어요 (되돌리기 가능)'};
+    box.append(b);
+  });
+}
+const openSide=()=>{drawSnaps();$('side').classList.add('on');$('dim').hidden=false};
+const closeSide=()=>{$('side').classList.remove('on');$('dim').hidden=true};
+$('menu').onclick=openSide;$('dim').onclick=closeSide;
+$('snapnow').onclick=()=>{snap(true);$('msg').textContent='지금 상태를 저장했어요'};
+setInterval(()=>snap(false),180000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)snap(false)});
+if(!snaps.length&&sum(s.c))snap(false);
 render();
 </script>
 </body>
