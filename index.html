@@ -39,6 +39,11 @@ header{display:flex;gap:8px;align-items:stretch}.total{flex:1}
 #snapnow{width:100%;padding:12px;margin-bottom:12px;background:var(--accent);color:var(--on)}
 .snap{display:block;width:100%;text-align:left;padding:12px;margin-bottom:8px;background:var(--card);border:1px solid var(--line)}
 .snap b{font-size:16px}.snap small{display:block;color:var(--sub);font-size:12px;margin-top:3px;white-space:normal}
+.parts{display:block;font-size:14px;font-weight:600;color:var(--accent);margin-top:2px;white-space:normal}
+.ent{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 12px;margin-bottom:8px}
+.ent div{flex:1;min-width:0}.ent b{font-size:16px}.ent small{display:block;font-size:12px;color:var(--sub)}
+.ent button{width:40px;height:40px;font-size:22px}.ent .n{width:34px;text-align:center;font-size:20px;font-weight:700}
+#side h3{font-size:15px;margin:18px 0 8px;color:var(--sub)}
 #msg{margin-top:8px;font-size:14px;color:var(--sub);text-align:center;min-height:20px}
 </style>
 </head>
@@ -56,84 +61,118 @@ header{display:flex;gap:8px;align-items:stretch}.total{flex:1}
 <textarea id="out" hidden readonly></textarea>
 </main>
 <div id="dim" hidden></div>
-<aside id="side" aria-label="최근 기록"><h2>최근 기록</h2><p class="h">3분마다 바뀐 게 있으면 자동 저장돼요. 누르면 그때로 돌아가요 (되돌리기 가능).</p><button id="snapnow">지금 저장</button><div id="snaps"></div></aside>
+<aside id="side" aria-label="최근 기록"><h2>입력 기록</h2><p class="h">한 번에 들어온 인원이 한 묶음이에요. 묶음마다 −/+ 로 고칠 수 있어요.</p><div id="ents"></div><h3>3분 자동 백업</h3><p class="h">누르면 그때로 돌아가요 (되돌리기 가능).</p><button id="snapnow">지금 저장</button><div id="snaps"></div></aside>
 <script>
 const names=['박신순','박인순','박연순','박덕실','박미영','박지영','박명길'];
-const KEY='meal-count-v1',$=id=>document.getElementById(id);
-let s={c:names.map(()=>0),price:'',hist:[]};
-try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.c))s=d}catch(e){}
+const GAP=60000; // 마지막으로 누르고 1분 안에 누르면 같은 묶음
+const KEY='meal-count-v2',$=id=>document.getElementById(id);
+const sum=a=>a.reduce((x,y)=>x+y,0);
+let s={g:names.map(()=>[]),price:'',hist:[]};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.g))s=d}catch(e){}
+try{const o=JSON.parse(localStorage.getItem('meal-count-v1'));if(o&&Array.isArray(o.c)&&!sum(s.g.map(x=>x.length))){s.g=o.c.map(v=>v?[{t:Date.now(),u:Date.now(),n:v}]:[]);s.price=o.price||''}}catch(e){}
+const cnt=i=>sum(s.g[i].map(x=>x.n));
+const counts=()=>names.map((_,i)=>cnt(i));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
 const won=n=>n.toLocaleString('ko-KR')+'원';
+const tm=t=>new Date(t).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
+const keep=()=>{s.hist.push(JSON.stringify(s.g));if(s.hist.length>100)s.hist.shift()};
 
 names.forEach((n,i)=>{
   const li=document.createElement('li');
-  li.innerHTML=`<div class="who"><div class="line"><span class="name">${n}</span><input class="num" id="n${i}" inputmode="numeric" aria-label="${n} 식사 수">명</div><small id="w${i}"></small></div><button class="step" aria-label="${n} 빼기">−</button><button class="step plus" aria-label="${n} 더하기">+</button>`;
+  li.innerHTML=`<div class="who"><div class="line"><span class="name">${n}</span><input class="num" id="n${i}" inputmode="numeric" aria-label="${n} 식사 수">명</div><span class="parts" id="p${i}"></span><small id="w${i}"></small></div><button class="step" aria-label="${n} 빼기">−</button><button class="step plus" aria-label="${n} 더하기">+</button>`;
   const [minus,plus]=li.querySelectorAll('button');
-  minus.onclick=()=>set(i,s.c[i]-1);
-  plus.onclick=()=>set(i,s.c[i]+1);
-  li.querySelector('input').onchange=e=>set(i,parseInt(e.target.value,10)||0);
+  minus.onclick=()=>add(i,-1);
+  plus.onclick=()=>add(i,1);
+  li.querySelector('input').onchange=e=>{const v=Math.max(0,parseInt(e.target.value,10)||0);add(i,v-cnt(i),true)};
   li.querySelector('input').onfocus=e=>e.target.select();
   $('list').append(li);
 });
 
-function set(i,v){
-  v=Math.max(0,v);
-  if(v!==s.c[i]){s.hist.push([...s.c]);if(s.hist.length>100)s.hist.shift();s.c[i]=v;navigator.vibrate?.(15)}
-  render();
+// d>0: 최근 묶음(1분 안)에 더하거나 새 묶음. d<0: 마지막 묶음부터 뺀다
+function add(i,d,newGroup){
+  if(!d)return render();
+  const G=s.g[i],now=Date.now(),last=G[G.length-1];
+  if(d<0&&!cnt(i))return render();
+  keep();
+  if(d>0){
+    if(!newGroup&&last&&now-last.u<GAP){last.n+=d;last.u=now}
+    else G.push({t:now,u:now,n:d});
+  }else{
+    let r=-d;
+    while(r>0&&G.length){const L=G[G.length-1],k=Math.min(r,L.n);L.n-=k;r-=k;L.u=now;if(!L.n)G.pop()}
+  }
+  navigator.vibrate?.(15);render();
+}
+function editEnt(i,j,d){
+  const E=s.g[i][j];if(!E)return;keep();E.n+=d;
+  if(E.n<=0)s.g[i].splice(j,1);
+  render();drawEnts();$('msg').textContent=`${names[i]} ${tm(E.t)} 묶음을 고쳤어요`;
 }
 function render(){
-  const p=parseInt(s.price,10)||0;
-  const t=s.c.reduce((a,b)=>a+b,0);
-  s.c.forEach((v,i)=>{$('n'+i).value=v;$('w'+i).textContent=p?won(v*p):''});
+  const p=parseInt(s.price,10)||0,c=counts(),t=sum(c);
+  c.forEach((v,i)=>{$('n'+i).value=v;$('p'+i).textContent=s.g[i].length>1?s.g[i].map(x=>x.n).join(' + '):'';$('w'+i).textContent=p?won(v*p):''});
   $('total').textContent=t;
   $('label').textContent=p?`총 식사 · ${won(t*p)}`:'총 식사';
   $('price').value=s.price;
   $('out').hidden=true;
   save();
 }
+function drawEnts(){
+  const box=$('ents'),all=[];box.innerHTML='';
+  s.g.forEach((G,i)=>G.forEach((E,j)=>all.push({i,j,E})));
+  all.sort((a,b)=>b.E.t-a.E.t||b.j-a.j);
+  if(!all.length){box.innerHTML='<p class="h">아직 입력이 없어요</p>';return}
+  all.forEach(({i,j,E})=>{
+    const d=document.createElement('div');d.className='ent';
+    d.innerHTML=`<div><b>${names[i]}</b><small>${tm(E.t)} 들어옴</small></div><button aria-label="빼기">−</button><span class="n">${E.n}</span><button aria-label="더하기">+</button>`;
+    const [m,pl]=d.querySelectorAll('button');m.onclick=()=>editEnt(i,j,-1);pl.onclick=()=>editEnt(i,j,1);
+    box.append(d);
+  });
+}
 $('price').oninput=e=>{s.price=e.target.value.replace(/\D/g,'');render()};
-$('undo').onclick=()=>{if(s.hist.length){s.c=s.hist.pop();render();$('msg').textContent='방금 것을 되돌렸어요'}};
+$('undo').onclick=()=>{if(s.hist.length){s.g=JSON.parse(s.hist.pop());render();drawEnts();$('msg').textContent='방금 것을 되돌렸어요'}};
 let armed;
 $('reset').onclick=()=>{
   const b=$('reset');
   if(!armed){b.textContent='한 번 더 누르기';armed=setTimeout(()=>{armed=0;b.textContent='전체 초기화'},3000);return}
   clearTimeout(armed);armed=0;b.textContent='전체 초기화';
-  s.hist.push([...s.c]);s.c=names.map(()=>0);render();$('msg').textContent='초기화했어요 (되돌리기 가능)';
+  keep();s.g=names.map(()=>[]);render();$('msg').textContent='초기화했어요 (되돌리기 가능)';
 };
 $('copy').onclick=async()=>{
-  const p=parseInt(s.price,10)||0,t=s.c.reduce((a,b)=>a+b,0);
-  const text=names.map((n,i)=>`${n}: ${s.c[i]}명${p?` (${won(s.c[i]*p)})`:''}`).join('\n')+`\n합계: ${t}명${p?` (${won(t*p)})`:''}`;
+  const p=parseInt(s.price,10)||0,c=counts(),t=sum(c);
+  const text=names.map((n,i)=>`${n}: ${c[i]}명${s.g[i].length>1?` (${s.g[i].map(x=>x.n).join('+')})`:''}${p?` ${won(c[i]*p)}`:''}`).join('\n')+`\n합계: ${t}명${p?` (${won(t*p)})`:''}`;
   try{await navigator.clipboard.writeText(text);$('msg').textContent='복사했어요. 카톡에 붙여넣으세요'}
   catch(e){$('out').value=text;$('out').hidden=false;$('out').select();$('msg').textContent='아래 내용을 길게 눌러 복사하세요'}
 };
-const SK='meal-count-snaps-v1';
+
+// 3분 자동 백업
+const SK='meal-count-snaps-v2';
 let snaps=[];try{snaps=JSON.parse(localStorage.getItem(SK))||[]}catch(e){}
-const sum=c=>c.reduce((a,b)=>a+b,0);
 function snap(force){
-  const last=snaps[0];
-  if(!force&&last&&last.c.join()===s.c.join())return false;
-  snaps.unshift({t:Date.now(),c:[...s.c]});if(snaps.length>60)snaps.pop();
+  const g=JSON.stringify(s.g);
+  if(!force&&snaps[0]&&snaps[0].g===g)return;
+  if(!force&&!snaps.length&&!sum(counts()))return;
+  snaps.unshift({t:Date.now(),g});if(snaps.length>60)snaps.pop();
   try{localStorage.setItem(SK,JSON.stringify(snaps))}catch(e){}
-  drawSnaps();return true;
+  drawSnaps();
 }
 function drawSnaps(){
   const box=$('snaps');box.innerHTML='';
-  if(!snaps.length){box.innerHTML='<p class="h">아직 기록이 없어요</p>';return}
+  if(!snaps.length){box.innerHTML='<p class="h">아직 백업이 없어요</p>';return}
   snaps.forEach(x=>{
+    const G=JSON.parse(x.g),c=G.map(a=>sum(a.map(e=>e.n)));
     const b=document.createElement('button');b.className='snap';
-    const d=new Date(x.t),tm=d.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
-    b.innerHTML=`<b>${tm} · 총 ${sum(x.c)}명</b><small>${names.map((n,i)=>n+' '+x.c[i]).join(' · ')}</small>`;
-    b.onclick=()=>{s.hist.push([...s.c]);s.c=[...x.c];render();closeSide();$('msg').textContent=tm+' 기록으로 돌아갔어요 (되돌리기 가능)'};
+    b.innerHTML=`<b>${tm(x.t)} · 총 ${sum(c)}명</b><small>${names.map((n,i)=>n+' '+c[i]).join(' · ')}</small>`;
+    b.onclick=()=>{keep();s.g=G;render();closeSide();$('msg').textContent=tm(x.t)+' 백업으로 돌아갔어요 (되돌리기 가능)'};
     box.append(b);
   });
 }
-const openSide=()=>{drawSnaps();$('side').classList.add('on');$('dim').hidden=false};
+const openSide=()=>{drawEnts();drawSnaps();$('side').classList.add('on');$('dim').hidden=false};
 const closeSide=()=>{$('side').classList.remove('on');$('dim').hidden=true};
 $('menu').onclick=openSide;$('dim').onclick=closeSide;
 $('snapnow').onclick=()=>{snap(true);$('msg').textContent='지금 상태를 저장했어요'};
 setInterval(()=>snap(false),180000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)snap(false)});
-if(!snaps.length&&sum(s.c))snap(false);
 render();
 </script>
 </body>
