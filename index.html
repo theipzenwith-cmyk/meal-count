@@ -42,7 +42,8 @@ body.guest .ent .n{border-color:transparent;pointer-events:none}
 .price{margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px;color:var(--sub)}
 .price input{width:140px;padding:10px;font-size:17px;text-align:right;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
 #out{width:100%;margin-top:12px;height:200px;padding:10px;font-size:15px;line-height:1.6;font-family:inherit;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
-.mode{display:flex;background:var(--btn);border-radius:18px;padding:4px;gap:4px}
+#mode{min-width:72px;padding:0 14px;border-radius:18px;font-size:16px;font-weight:700}
+#mode.adm{background:var(--accent);color:var(--on)}
 .mode button{padding:0 12px;border-radius:14px;font-size:15px;font-weight:700;background:transparent;color:var(--sub)}
 .mode button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
 #login{display:flex;gap:8px;margin-top:10px}#login[hidden]{display:none}
@@ -65,7 +66,7 @@ body.guest #addnew,body.guest .ent .step{display:none}
 <body>
 <main>
 <header>
-<div class="top"><button id="menu" aria-label="전체 보기와 백업">☰</button><div class="total"><span id="label">총 식사</span><span><b id="total">0</b> 명</span></div><div class="mode"><button id="mg" class="on">손님</button><button id="ma">관리자</button></div></div>
+<div class="top"><button id="menu" aria-label="전체 보기와 백업">☰</button><div class="total"><span id="label">총 식사</span><span><b id="total">0</b> 명</span></div><button id="mode" type="button">손님</button></div>
 <form id="login" hidden><input id="pw" type="password" inputmode="numeric" autocomplete="off" placeholder="관리자 비밀번호"><button>확인</button></form>
 <p id="net">연결 중…</p>
 <nav id="tabs" role="tablist"></nav>
@@ -169,12 +170,15 @@ const resultText=()=>{const c=counts();return names.map((n,i)=>`${n}: ${c[i]}명
 // 손님/관리자
 function setMode(){
   document.body.classList.toggle('guest',!isAdmin());
-  $('mg').classList.toggle('on',!isAdmin());$('ma').classList.toggle('on',isAdmin());
+  $('mode').textContent=isAdmin()?'관리자':'손님';$('mode').classList.toggle('adm',isAdmin());
   if(isAdmin())$('login').hidden=true;
   render();
 }
-$('mg').onclick=()=>{pw='';localStorage.removeItem('meal-admin-pw');$('login').hidden=true;setMode();say('손님 모드 — 보기만 돼요')};
-$('ma').onclick=()=>{if(isAdmin())return;$('login').hidden=false;$('pw').value='';$('pw').focus()};
+$('mode').onclick=()=>{
+  if(isAdmin()){pw='';localStorage.removeItem('meal-admin-pw');$('login').hidden=true;setMode();say('손님 모드 — 보기만 돼요');return}
+  const open=$('login').hidden;$('login').hidden=!open;
+  if(open){$('pw').value='';$('pw').focus();say('관리자 비밀번호를 넣어 주세요')}else say('');
+};
 $('login').onsubmit=async e=>{
   e.preventDefault();const v=$('pw').value.trim();if(!v)return;
   pw=v;
