@@ -67,6 +67,7 @@ body.guest #addnew,body.guest .ent .step{display:none}
 .snap{display:block;width:100%;text-align:left;padding:12px;margin-bottom:8px;background:var(--card);border:1px solid var(--line)}
 .snap{cursor:default}.snap b{font-size:16px}.snap .save{display:block;margin-top:8px;padding:8px 12px;background:var(--accent);color:var(--on);font-size:14px;border-radius:10px}.snap small{display:block;color:var(--sub);font-size:12px;margin-top:3px;white-space:normal}
 .sum{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:14px;line-height:1.7}
+.billbtns{display:flex;gap:8px;margin:8px 0 18px}.billbtns button{flex:1}#bill b{font-size:1.15em}
 </style>
 </head>
 <body>
@@ -85,6 +86,8 @@ body.guest #addnew,body.guest .ent .step{display:none}
 <div id="dim" hidden></div>
 <aside id="side" aria-label="전체 보기와 백업">
 <h2>전체 보기</h2><div class="sum" id="allsum"></div>
+<h3>식권 정산 <small class="h">1장 14,000원</small></h3><div class="sum" id="bill"></div>
+<div class="billbtns"><button id="billshare">정산 공유</button><button id="billpic">정산 사진</button></div>
 <h3>10분 캡처</h3><p class="h">10분마다 이 폰에 자동으로 남아요. 「사진 저장」을 누르면 사진첩에 저장돼요.</p>
 <button id="snapnow">지금 캡처</button><div id="snaps"></div>
 </aside>
@@ -222,22 +225,22 @@ function snap3(force){
   try{localStorage.setItem(SK,JSON.stringify(snaps))}catch(e){}
 }
 const lines=G=>ORDER.map(i=>{const n=names[i];const a=(G[i]||[]).filter(e=>e.n).map(e=>e.n);return {n,c:sum(a),p:a.length>1?a.join(' + '):''}});
-async function savePic(x){
-  const G=JSON.parse(x.g),L=lines(G),W=1080,H=330+L.length*120;
+async function savePic(x,bill){
+  const G=JSON.parse(x.g),L=bill?lines(G).filter(l=>l.c):lines(G),W=1080,H=330+L.length*120;
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
   c.fillStyle='#f4f4f2';c.fillRect(0,0,W,H);
   const F='-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif';
   c.fillStyle='#26384f';c.beginPath();c.roundRect(50,50,W-100,190,36);c.fill();
-  c.fillStyle='#fff';c.font='600 44px '+F;c.fillText('총 식사',100,130);
+  c.fillStyle='#fff';c.font='600 44px '+F;c.fillText(bill?'식권 정산 · 1장 14,000원':'총 식사',100,130);
   c.font='500 34px '+F;c.globalAlpha=.8;c.fillText(new Date(x.t).toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'})+' 기록',100,195);c.globalAlpha=1;
-  c.textAlign='right';c.font='800 110px '+F;c.fillText(sum(L.map(l=>l.c))+'명',W-100,185);
+  c.textAlign='right';c.font='800 '+(bill?78:110)+'px '+F;c.fillText(bill?(sum(L.map(l=>l.c))*14000).toLocaleString('ko-KR')+'원':sum(L.map(l=>l.c))+'명',W-100,185);
   L.forEach((l,k)=>{const y=290+k*120;
     c.fillStyle='#fff';c.beginPath();c.roundRect(50,y,W-100,100,24);c.fill();
     c.textAlign='left';c.fillStyle='#1c1c1e';c.font='700 46px '+F;c.fillText(l.n,90,y+66);
-    c.fillStyle='#6e6e73';c.font='500 36px '+F;c.fillText(l.p,330,y+64);
-    c.textAlign='right';c.fillStyle='#1c1c1e';c.font='800 56px '+F;c.fillText(l.c+'명',W-90,y+70)});
+    c.fillStyle='#6e6e73';c.font='500 36px '+F;if(!bill)c.fillText(l.p,330,y+64);
+    c.textAlign='right';c.fillStyle='#1c1c1e';c.font='800 56px '+F;c.fillText(bill?l.c+'장 · '+(l.c*14000).toLocaleString('ko-KR')+'원':l.c+'명',W-90,y+70)});
   const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
-  const name='식사인원_'+new Date(x.t).toTimeString().slice(0,5).replace(':','')+'.png';
+  const name=(bill?'식권정산_':'식사인원_')+new Date(x.t).toTimeString().slice(0,5).replace(':','')+'.png';
   const file=new File([blob],name,{type:'image/png'});
   try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file]});return}}catch(e){if(e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
@@ -254,7 +257,18 @@ function drawSide(){
     box.append(b);
   });
 }
-const openSide=()=>{$('side').classList.add('on');$('dim').hidden=false;try{drawSide()}catch(e){$('snaps').innerHTML='<p class="h">기록을 불러오지 못했어요</p>'}};
+
+const PRICE=14000,won=n=>n.toLocaleString('ko-KR')+'원';
+function billText(){const L=lines(g),T=sum(L.map(l=>l.c));
+  return '[식권 정산] '+new Date().toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'})+' 기준\n1장 '+won(PRICE)+'\n\n'+
+    L.filter(l=>l.c).map(l=>`${l.n}: ${l.c}장 = ${won(l.c*PRICE)}`).join('\n')+`\n\n합계: ${T}장 = ${won(T*PRICE)}\n`+location.href}
+function drawBill(){const L=lines(g),T=sum(L.map(l=>l.c));
+  $('bill').innerHTML=L.filter(l=>l.c).map(l=>`${l.n}: ${l.c}장 · ${won(l.c*PRICE)}`).join('<br>')+`<br><b>합계: ${T}장 · ${won(T*PRICE)}</b>`}
+$('billshare').onclick=async()=>{const s=billText();
+  try{if(navigator.share){await navigator.share({title:'식권 정산',text:s});return}}catch(e){if(e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(s);say('정산 내용을 복사했어요 — 카톡에 붙여 넣으세요')}catch(e){prompt('복사해서 보내세요',s)}};
+$('billpic').onclick=()=>savePic({t:Date.now(),g:JSON.stringify(g)},true);
+const openSide=()=>{$('side').classList.add('on');$('dim').hidden=false;try{drawSide();drawBill()}catch(e){$('snaps').innerHTML='<p class="h">기록을 불러오지 못했어요</p>'}};
 const closeSide=()=>{$('side').classList.remove('on');$('dim').hidden=true};
 $('menu').onclick=openSide;$('dim').onclick=closeSide;
 $('snapnow').onclick=()=>{snap3(true);drawSide();say('지금 상태를 캡처했어요')};
