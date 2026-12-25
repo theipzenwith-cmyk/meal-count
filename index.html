@@ -67,7 +67,7 @@ body.guest #addnew,body.guest .ent .step{display:none}
 .snap{display:block;width:100%;text-align:left;padding:12px;margin-bottom:8px;background:var(--card);border:1px solid var(--line)}
 .snap{cursor:default}.snap b{font-size:16px}.snap .save{display:block;margin-top:8px;padding:8px 12px;background:var(--accent);color:var(--on);font-size:14px;border-radius:10px}.snap small{display:block;color:var(--sub);font-size:12px;margin-top:3px;white-space:normal}
 .cost{display:grid;gap:8px;margin:6px 0}.cost label{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px}.cost input{width:150px;padding:10px;font-size:17px;text-align:right;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
-.ct{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 14px}.ct td{padding:6px 2px;border-bottom:1px solid var(--line);vertical-align:top}.ct td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.ct small{display:block;color:var(--sub);font-size:12px}.ct .g td{font-weight:800;padding-top:14px;border:0;text-align:left!important;color:var(--sub)}.ct .s td{color:var(--sub)}.ct .d td{color:#e5484d}.ct .t td{font-weight:800}.ct .T td{font-weight:800;font-size:15px}.ct .w td{color:var(--sub);border:0}
+.ct{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 14px}.ct td{padding:6px 2px;border-bottom:1px solid var(--line);vertical-align:top}.ct td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.ct small{display:block;color:var(--sub);font-size:12px}.ct .g td{font-weight:800;padding-top:14px;border:0;text-align:left!important;color:var(--sub)}.ct .s td{color:var(--sub)}.ct .d td{color:#e5484d}.ct .t td{font-weight:800}.ct .T td{font-weight:800;font-size:15px}.ct .w td{color:var(--sub);border:0}.pr{display:flex;flex-wrap:wrap;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}.pr b{font-size:17px;white-space:nowrap}.pr small{width:100%;color:var(--sub);font-size:12.5px;margin-top:2px}.pr.T{border:0}.pr.T b{font-size:19px}.pt{margin:0}.pt td{text-align:right}.pt td:first-child{text-align:left}.pt .hd td{color:var(--sub);font-size:12px}
 .sum{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:14px;line-height:1.7}
 .price{display:flex;align-items:center;gap:10px;margin:6px 0 10px}.price span{flex:1}.price button{width:44px;height:44px;font-size:22px;padding:0}.price b{min-width:96px;text-align:center;font-size:1.1em}
 .billbtns{display:flex;gap:8px;margin:8px 0 18px}.billbtns button{flex:1}#bill b{font-size:1.15em}
@@ -89,7 +89,7 @@ body.guest #addnew,body.guest .ent .step{display:none}
 <div id="dim" hidden></div>
 <aside id="side" aria-label="전체 보기와 백업">
 <h2>전체 보기</h2><div class="sum" id="allsum"></div>
-<h3>비용 내역</h3><p class="h">2026-12-25 메모 기준 · 단위 원</p><table class="ct"><tr class="g"><td colspan="2">장례식장</td></tr><tr><td>식사비<small>510장 × 14,000</small></td><td>7,140,000</td></tr><tr><td>순대<small>20 × 13,000</small></td><td>260,000</td></tr><tr><td>삶은고기 (오겹·전지)<small>115kg × 28,000</small></td><td>3,220,000</td></tr><tr><td>일포제 (한상)</td><td>220,000</td></tr><tr><td>화장제 (한상)</td><td>170,000</td></tr><tr><td>성복제 (한상)</td><td>220,000</td></tr><tr><td>몸제</td><td>170,000</td></tr><tr class="s"><td>음식·제사 소계</td><td>11,400,000</td></tr><tr class="d"><td>할인</td><td>−510,000</td></tr><tr class="s"><td>&nbsp;</td><td>10,890,000</td></tr><tr><td>분양실<small>43시간 × 10,000</small></td><td>430,000</td></tr><tr><td>안치료<small>68시간 × 2,000</small></td><td>136,000</td></tr><tr><td>의료폐기물 처리</td><td>50,000</td></tr><tr class="s"><td>시설 소계</td><td>616,000</td></tr><tr class="d"><td>할인</td><td>−176,000</td></tr><tr class="s"><td>&nbsp;</td><td>440,000</td></tr><tr class="t"><td>장례식장 카드결제</td><td>11,330,000</td></tr><tr class="g"><td colspan="2">그 밖</td></tr><tr><td>떡값</td><td>900,000</td></tr><tr><td>족발</td><td>69,000</td></tr><tr><td>하나로마트<small>주류·음료·비품 2회</small></td><td>928,400</td></tr><tr class="T"><td>총비용</td><td>13,227,400</td></tr><tr class="d"><td>상부조 (공동 함)</td><td>−2,650,000</td></tr><tr class="T"><td>나눌 금액</td><td>10,577,400</td></tr><tr class="T"><td>÷ 식권 510장 → 1장</td><td>20,740</td></tr><tr class="w"><td>하나로마트 쇼핑몰<small>반품 끝나고 결제 예정 · 아직 안 넣음</small></td><td>1,554,550</td></tr></table><h3>식권 정산</h3><div class="cost"><label>총비용<input id="ctot" inputmode="numeric"></label><label>상부조 (공동 함)<input id="csang" inputmode="numeric"></label></div><p class="h" id="cform"></p><div class="sum" id="bill"></div>
+<h3>비용 내역</h3><p class="h">2026-12-25 메모 기준 · 단위 원</p><table class="ct"><tr class="g"><td colspan="2">장례식장</td></tr><tr><td>식사비<small>510장 × 14,000</small></td><td>7,140,000</td></tr><tr><td>순대<small>20 × 13,000</small></td><td>260,000</td></tr><tr><td>삶은고기 (오겹·전지)<small>115kg × 28,000</small></td><td>3,220,000</td></tr><tr><td>일포제 (한상)</td><td>220,000</td></tr><tr><td>화장제 (한상)</td><td>170,000</td></tr><tr><td>성복제 (한상)</td><td>220,000</td></tr><tr><td>몸제</td><td>170,000</td></tr><tr class="s"><td>음식·제사 소계</td><td>11,400,000</td></tr><tr class="d"><td>할인</td><td>−510,000</td></tr><tr class="s"><td>&nbsp;</td><td>10,890,000</td></tr><tr><td>분양실<small>43시간 × 10,000</small></td><td>430,000</td></tr><tr><td>안치료<small>68시간 × 2,000</small></td><td>136,000</td></tr><tr><td>의료폐기물 처리</td><td>50,000</td></tr><tr class="s"><td>시설 소계</td><td>616,000</td></tr><tr class="d"><td>할인</td><td>−176,000</td></tr><tr class="s"><td>&nbsp;</td><td>440,000</td></tr><tr class="t"><td>장례식장 카드결제</td><td>11,330,000</td></tr><tr class="g"><td colspan="2">그 밖</td></tr><tr><td>떡값</td><td>900,000</td></tr><tr><td>족발</td><td>69,000</td></tr><tr><td>하나로마트<small>주류·음료·비품 2회</small></td><td>928,400</td></tr><tr class="T"><td>총비용</td><td>13,227,400</td></tr><tr class="d"><td>상부조 (공동 함)</td><td>−2,650,000</td></tr><tr class="T"><td>나눌 금액</td><td>10,577,400</td></tr><tr class="T"><td>÷ 식권 510장 → 1장</td><td>20,740</td></tr><tr class="w"><td>하나로마트 쇼핑몰<small>반품 끝나고 결제 예정 · 아직 안 넣음</small></td><td>1,554,550</td></tr></table><h3>사람별 정산</h3><div class="cost"><label>총비용<input id="ctot" inputmode="numeric"></label><label>상부조 (공동 함)<input id="csang" inputmode="numeric"></label></div><p class="h" id="cform"></p><div class="sum" id="bill"></div>
 <div class="billbtns"><button id="billshare">정산 공유</button><button id="billpic">정산 사진</button></div>
 <h3>10분 캡처</h3><p class="h">10분마다 이 폰에 자동으로 남아요. 「사진 저장」을 누르면 사진첩에 저장돼요.</p>
 <button id="snapnow">지금 캡처</button><div id="snaps"></div>
@@ -229,19 +229,19 @@ function snap3(force){
 }
 const lines=G=>ORDER.map(i=>{const n=names[i];const a=(G[i]||[]).filter(e=>e.n).map(e=>e.n);return {n,c:sum(a),p:a.length>1?a.join(' + '):''}});
 async function savePic(x,bill){
-  const G=JSON.parse(x.g),L=bill?lines(G).filter(l=>l.c):lines(G),W=1080,H=330+L.length*120;
+  const G=JSON.parse(x.g),L=bill?finals(G).rows:lines(G),W=1080,H=330+L.length*120;
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
   c.fillStyle='#f4f4f2';c.fillRect(0,0,W,H);
   const F='-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif';
   c.fillStyle='#26384f';c.beginPath();c.roundRect(50,50,W-100,190,36);c.fill();
   c.fillStyle='#fff';c.font='600 44px '+F;c.fillText(bill?(per(),'장례 비용 정산 · 1장 '+won(PRICE)):'총 식사',100,130);
   c.font='500 34px '+F;c.globalAlpha=.8;c.fillText(new Date(x.t).toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'})+' 기록',100,195);c.globalAlpha=1;
-  c.textAlign='right';c.font='800 '+(bill?78:110)+'px '+F;c.fillText(bill?won(sum(L.map(l=>pay(l.c)))):sum(L.map(l=>l.c))+'명',W-100,185);
+  c.textAlign='right';c.font='800 '+(bill?78:110)+'px '+F;c.fillText(bill?won(sum(L.map(l=>l.tot))):sum(L.map(l=>l.c))+'명',W-100,185);
   L.forEach((l,k)=>{const y=290+k*120;
     c.fillStyle='#fff';c.beginPath();c.roundRect(50,y,W-100,100,24);c.fill();
     c.textAlign='left';c.fillStyle='#1c1c1e';c.font='700 46px '+F;c.fillText(l.n,90,y+66);
-    c.fillStyle='#6e6e73';c.font='500 36px '+F;if(!bill)c.fillText(l.p,330,y+64);
-    c.textAlign='right';c.fillStyle='#1c1c1e';c.font='800 56px '+F;c.fillText(bill?l.c+'장 · '+won(pay(l.c)):l.c+'명',W-90,y+70)});
+    c.fillStyle='#6e6e73';c.font='500 36px '+F;c.fillText(bill?l.c+'장 + 공동':l.p,330,y+64);
+    c.textAlign='right';c.fillStyle='#1c1c1e';c.font='800 56px '+F;c.fillText(bill?won(l.tot):l.c+'명',W-90,y+70)});
   const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
   const name=(bill?'식권정산_':'식사인원_')+new Date(x.t).toTimeString().slice(0,5).replace(':','')+'.png';
   const file=new File([blob],name,{type:'image/png'});
@@ -266,13 +266,16 @@ let CT=+localStorage.getItem('meal-ctot')||13227400, CS=+(localStorage.getItem('
 const TT=()=>sum(lines(g).map(l=>l.c)), NET=()=>Math.max(0,CT-CS);let PRICE=0;const per=()=>{const T=TT();PRICE=T?NET()/T:0;return PRICE};
 const pay=c=>Math.round(c*per());
 function formula(){const T=TT();return `총비용 ${won(CT)} − 상부조 ${won(CS)} = ${won(NET())}\n÷ 식권 ${T}장 = 1장 ${won(per())}`}
-const share=()=>{const gi=names.indexOf('공동');if(gi<0||!cnt(gi))return '';const n=names.length-1,a=pay(cnt(gi));return `※ 공동 ${cnt(gi)}장 ${won(a)}은 ${n}명이 똑같이 나누면 1인 ${won(a/n)}`};
-function billText(){const L=lines(g),T=TT();per();
-  return '[장례 비용 정산] '+new Date().toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'})+' 기준\n'+formula()+'\n\n'+
-    L.filter(l=>l.c).map(l=>`${l.n}: ${l.c}장 × ${won(PRICE)} = ${won(pay(l.c))}`).join('\n')+`\n\n합계: ${T}장 = ${won(sum(L.map(l=>pay(l.c))))}\n`+(share()?share()+'\n':'')+location.href}
+const EXCL=['박세영'];  // 12-25 Ray 「박세영 빼고 7명이 공동 n분의 1」
+function finals(G){const L=lines(G),gl=L.find(l=>l.n==='공동'),gA=gl?pay(gl.c):0,ppl=L.filter(l=>l.n!=='공동'&&!EXCL.includes(l.n)),n=ppl.length||1,base=Math.floor(gA/n),r=gA-base*n;let k=0;
+  return {gc:gl?gl.c:0,gA,n,base,rows:L.filter(l=>l.n!=='공동').map(l=>{const sh=EXCL.includes(l.n)?0:base+(k++<r?1:0),own=pay(l.c);return {...l,own,sh,tot:own+sh}}).filter(l=>l.tot)}}
+const gline=F=>F.gc?`공동 ${F.gc}장 ${won(F.gA)} ÷ ${F.n}명(${EXCL.join('·')} 제외) = 1인 ${won(F.gA/F.n)}`:'';
+function billText(){const T=TT();per();const F=finals(g);
+  return '[장례 비용 정산] '+new Date().toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'})+' 기준\n'+formula()+'\n'+gline(F)+'\n\n'+
+    F.rows.map(l=>`${l.n}: ${l.c}장 ${won(l.own)} + 공동 ${won(l.sh)} = ${won(l.tot)}`).join('\n')+`\n\n합계: ${won(sum(F.rows.map(l=>l.tot)))}\n`+location.href}
 function drawBill(){const L=lines(g),T=TT();per();$('ctot').value=CT.toLocaleString('ko-KR');$('csang').value=CS.toLocaleString('ko-KR');
   $('cform').innerHTML=formula().replace('\n','<br>');
-  $('bill').innerHTML=L.filter(l=>l.c).map(l=>`${l.n}: ${l.c}장 · ${won(pay(l.c))}`).join('<br>')+`<br><b>합계: ${T}장 · ${won(sum(L.map(l=>pay(l.c))))}</b>`+(share()?'<br><small>'+share()+'</small>':'')}
+  const F=finals(g);$('bill').innerHTML=F.rows.map(l=>`<div class="pr"><b>${l.n}</b><b>${won(l.tot)}</b><small>식권 ${l.c}장 ${won(l.own)} + 공동 몫 ${won(l.sh)}</small></div>`).join('')+`<div class="pr T"><b>합계</b><b>${won(sum(F.rows.map(l=>l.tot)))}</b><small>식권 ${sum(F.rows.map(l=>l.c))+F.gc}장 (공동 ${F.gc}장 포함)</small></div>`+(F.gc?'<p class="h">'+gline(F)+'</p>':'')}
 const num=v=>+String(v).replace(/[^0-9]/g,'')||0;
 $('ctot').onchange=e=>{CT=num(e.target.value);localStorage.setItem('meal-ctot',CT);drawBill()};
 $('csang').onchange=e=>{CS=num(e.target.value);localStorage.setItem('meal-csang',CS);drawBill()};
