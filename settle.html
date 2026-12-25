@@ -33,7 +33,7 @@ td small{display:block;font-size:12px;color:#8e8e93}
 <h1>장례 비용 정산</h1>
 <p class="date">2026년 12월 25일 · 영수증 메모 기준 · 단위 원</p>
 
-<h2>사람별 낼 돈</h2>
+<button class="btn" id="share6" style="margin:0 0 6px;background:#fee500;color:#191919">사진 6장 한 번에 보내기 · 저장</button><p class="note" id="sharemsg" style="margin:0 0 4px">카톡을 고르면 6장이 한꺼번에 가요. 「이미지 저장」을 고르면 사진첩에 저장돼요.</p><h2>사람별 낼 돈</h2>
 <div class="sec">
 <div class="p"><span class="n">박명길</span><span class="a">3,093,223</span><small>식권 130장 2,696,200 + 공동 몫 397,023</small></div>
 <div class="p"><span class="n">오택배</span><span class="a">2,159,922</span><small>식권 85장 1,762,900 + 공동 몫 397,022</small></div>
@@ -115,4 +115,10 @@ td small{display:block;font-size:12px;color:#8e8e93}
 <p class="note">※ 하나로마트 쇼핑몰 <b>1,554,550원</b>은 반품이 끝난 뒤 결제할 예정이라 아직 넣지 않았어요. 결제되면 총비용에 더해서 다시 계산해요.</p>
 
 <button class="btn" onclick="print()">PDF로 저장 · 인쇄</button>
-</div></body></html>
+</div><script>
+document.getElementById('share6').onclick=async()=>{const m=document.getElementById('sharemsg');m.textContent='사진 준비 중…';
+ try{const fs=await Promise.all([1,2,3,4,5,6].map(async k=>{const b=await (await fetch('img/s'+k+'.jpg')).blob();return new File([b],'장례정산_'+k+'.jpg',{type:'image/jpeg'})}));
+  if(navigator.canShare&&navigator.canShare({files:fs})){await navigator.share({files:fs});m.textContent='보냈어요.';return}
+  fs.forEach(f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove()});m.textContent='6장을 내려받았어요.'}
+ catch(e){if(e.name!=='AbortError')m.textContent='안 되면 아래 사진을 길게 눌러 저장해 주세요.';else m.textContent='취소했어요.'}};
+</script></body></html>
