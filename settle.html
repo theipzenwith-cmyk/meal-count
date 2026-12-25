@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>장례 비용 정산표</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eceae6;color:#1c1c1e;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-text-size-adjust:100%}
+.pg{max-width:760px;margin:0 auto;background:#fff;padding:28px 20px 40px;min-height:100vh}
+h1{font-size:24px;margin:0 0 4px}.date{color:#6e6e73;font-size:13px;margin:0 0 20px}
+h2{font-size:16px;margin:28px 0 8px;padding-bottom:6px;border-bottom:2px solid #1c1c1e}
+.logic{background:#f4f4f2;border-radius:12px;padding:14px 16px;margin:0}.logic ol{margin:0;padding-left:20px}.logic li{margin:8px 0;line-height:1.55;font-size:14.5px}
+.logic b{color:#b3261e}.res{display:block;font-weight:800;color:#1c1c1e}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px;border-bottom:1px solid #e3e1dc;vertical-align:top}
+th{font-size:12px;color:#6e6e73;font-weight:600;text-align:right;border-bottom:1px solid #1c1c1e}th:first-child{text-align:left}
+td{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}td:first-child{text-align:left;white-space:normal}
+small{display:block;color:#6e6e73;font-size:12px}
+.g td{background:#f4f4f2;font-weight:800;text-align:left}.s td{color:#6e6e73}.d td{color:#b3261e}
+.t td{font-weight:800;border-bottom:2px solid #1c1c1e}.T td{font-weight:800;font-size:15.5px}.big td{font-size:17px;font-weight:800;background:#fff4f2}
+.x td{color:#9a9a9f}.pay{font-weight:800;font-size:15px}
+.note{font-size:13px;color:#6e6e73;line-height:1.6;margin:10px 0 0}
+.btn{display:block;width:100%;margin:28px 0 0;padding:14px;border:0;border-radius:12px;background:#26384f;color:#fff;font-size:16px;font-weight:700}
+.back{display:inline-block;margin-bottom:14px;color:#26384f;font-size:14px;text-decoration:none}
+@media print{body{background:#fff}.pg{padding:0;max-width:none}.btn,.back{display:none}h2{break-after:avoid}table{break-inside:auto}tr{break-inside:avoid}}
+</style></head><body><div class="pg">
+<a class="back" href="./">← 식사 인원으로</a>
+<h1>장례 비용 정산표</h1>
+<p class="date">2026년 12월 25일 · 영수증 메모 기준 · 단위 원</p>
+
+<h2>정산 방법</h2>
+<div class="logic"><ol>
+<li>장례에 든 비용을 모두 더해요.<span class="res">총비용 13,227,400원</span></li>
+<li>상부조(공동 함에 들어온 돈)는 누구 몫도 아니라서 공동 비용에서 먼저 빼요.<span class="res">13,227,400 − 2,650,000 = 10,577,400원</span></li>
+<li>비용 대부분(식사·순대·고기·술·음료)은 손님 수만큼 나와요. 손님 수 = 식권 장수라서, 남은 돈을 식권으로 나눠요.<span class="res">10,577,400 ÷ 510장 = 식권 1장 20,740원</span></li>
+<li>각자 <b>자기 손님이 쓴 식권 장수 × 20,740원</b>을 내요.</li>
+<li>누구 손님인지 나누기 어려운 <b>공동 식권 134장</b>(2,779,160원)은 박세영을 뺀 <b>7명이 똑같이</b> 나눠요.<span class="res">2,779,160 ÷ 7 = 1인 397,023원</span><small>나누어떨어지지 않아 6명은 397,023원, 1명은 397,022원 (합계를 맞추려고 1원 차이)</small></li>
+<li><b>낼 돈 = 내 식권 금액 + 공동 몫</b></li>
+</ol></div>
+
+<h2>식권 1장이 왜 20,740원인가</h2>
+<p class="note" style="margin:0 0 10px;color:#1c1c1e">식권 1장은 밥값 14,000원만이 아니에요. 장례에 든 비용 전체에서 상부조를 빼고 510장으로 똑같이 나눈 값이라, <b>손님 한 명당 평균으로 든 돈</b>이에요. 1장 안에는 이런 돈이 들어 있어요.</p>
+<table>
+<tr><th>1장에 들어간 것</th><th>전체 금액</th><th>÷ 510장</th></tr>
+<tr><td>식사</td><td>7,140,000</td><td>14,000</td></tr>
+<tr><td>삶은고기</td><td>3,220,000</td><td>6,314</td></tr>
+<tr><td>하나로마트 (술·음료·비품)</td><td>928,400</td><td>1,820</td></tr>
+<tr><td>떡</td><td>900,000</td><td>1,765</td></tr>
+<tr><td>제사상 4번 (일포·화장·성복·몸제)</td><td>780,000</td><td>1,529</td></tr>
+<tr><td>분양실·안치·폐기물 (할인 후)</td><td>440,000</td><td>863</td></tr>
+<tr><td>순대</td><td>260,000</td><td>510</td></tr>
+<tr><td>족발</td><td>69,000</td><td>135</td></tr>
+<tr class="d"><td>장례식장 음식 할인</td><td>−510,000</td><td>−1,000</td></tr>
+<tr class="d"><td>상부조 (공동 함)</td><td>−2,650,000</td><td>−5,196</td></tr>
+<tr class="big"><td>식권 1장</td><td>10,577,400</td><td>20,740</td></tr>
+</table>
+<p class="note">÷ 510장은 원 단위에서 반올림한 값이에요. 다 더하면 20,740원이 돼요.</p>
+<h2>사람별 낼 돈</h2>
+<table>
+<tr><th>이름</th><th>식권</th><th>식권 금액</th><th>공동 몫</th><th>낼 돈</th></tr>
+<tr><td>박신순</td><td>33장</td><td>684,420</td><td>397,023</td><td class="pay">1,081,443</td></tr>
+<tr><td>박소현</td><td>34장</td><td>705,160</td><td>397,023</td><td class="pay">1,102,183</td></tr>
+<tr><td>박연순</td><td>23장</td><td>477,020</td><td>397,023</td><td class="pay">874,043</td></tr>
+<tr><td>박미영</td><td>22장</td><td>456,280</td><td>397,023</td><td class="pay">853,303</td></tr>
+<tr><td>박지영</td><td>49장</td><td>1,016,260</td><td>397,023</td><td class="pay">1,413,283</td></tr>
+<tr><td>박명길</td><td>130장</td><td>2,696,200</td><td>397,023</td><td class="pay">3,093,223</td></tr>
+<tr><td>오택배</td><td>85장</td><td>1,762,900</td><td>397,022</td><td class="pay">2,159,922</td></tr>
+<tr class="x"><td>공동<small>7명이 나눔 → 공동 몫</small></td><td>134장</td><td>2,779,160</td><td>−</td><td>−</td></tr>
+<tr class="x"><td>박세영<small>공동 몫 제외</small></td><td>0장</td><td>0</td><td>0</td><td>0</td></tr>
+<tr class="T"><td>합계</td><td>510장</td><td>10,577,400</td><td>2,779,160</td><td class="pay">10,577,400</td></tr>
+</table>
+
+<h2>비용 내역</h2>
+<table>
+<tr><th>항목</th><th>계산</th><th>금액</th></tr>
+<tr class="g"><td colspan="3">① 장례식장</td></tr>
+<tr><td>식사비</td><td>510장 × 14,000</td><td>7,140,000</td></tr>
+<tr><td>순대</td><td>20 × 13,000</td><td>260,000</td></tr>
+<tr><td>삶은고기 (오겹·전지)</td><td>115kg × 28,000</td><td>3,220,000</td></tr>
+<tr><td>일포제 (한상)</td><td></td><td>220,000</td></tr>
+<tr><td>화장제 (한상)</td><td></td><td>170,000</td></tr>
+<tr><td>성복제 (한상)</td><td></td><td>220,000</td></tr>
+<tr><td>몸제</td><td>1</td><td>170,000</td></tr>
+<tr class="s"><td>음식·제사 소계</td><td></td><td>11,400,000</td></tr>
+<tr class="d"><td>할인</td><td></td><td>−510,000</td></tr>
+<tr class="s"><td>할인 후</td><td></td><td>10,890,000</td></tr>
+<tr><td>분양실</td><td>43시간 × 10,000</td><td>430,000</td></tr>
+<tr><td>안치료</td><td>68시간 × 2,000</td><td>136,000</td></tr>
+<tr><td>의료폐기물 처리</td><td>1</td><td>50,000</td></tr>
+<tr class="s"><td>시설 소계</td><td></td><td>616,000</td></tr>
+<tr class="d"><td>할인</td><td></td><td>−176,000</td></tr>
+<tr class="s"><td>할인 후</td><td></td><td>440,000</td></tr>
+<tr class="t"><td>장례식장 카드결제</td><td>10,890,000 + 440,000</td><td>11,330,000</td></tr>
+<tr class="g"><td colspan="3">② 그 밖</td></tr>
+<tr><td>떡값</td><td></td><td>900,000</td></tr>
+<tr><td>족발</td><td></td><td>69,000</td></tr>
+<tr class="s"><td>합계</td><td>11,330,000 + 969,000</td><td>12,299,000</td></tr>
+<tr><td>하나로마트<small>주류·음료·비품 2회</small></td><td></td><td>928,400</td></tr>
+<tr class="t"><td>총비용</td><td>12,299,000 + 928,400</td><td>13,227,400</td></tr>
+<tr class="d"><td>상부조 (공동 함)</td><td></td><td>−2,650,000</td></tr>
+<tr class="T"><td>나눌 금액</td><td></td><td>10,577,400</td></tr>
+<tr class="big"><td>식권 1장</td><td>10,577,400 ÷ 510장</td><td>20,740</td></tr>
+</table>
+<p class="note">※ 하나로마트 쇼핑몰 <b>1,554,550원</b>은 반품이 끝난 뒤 결제할 예정이라 아직 넣지 않았어요. 결제되면 총비용에 더해서 다시 계산해요.</p>
+
+<button class="btn" onclick="print()">PDF로 저장 · 인쇄</button>
+</div></body></html>
